@@ -915,7 +915,13 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
   display: flex;
   flex-direction: column;
   font-size: 2.2vh;
-  height: 60vh;
+  /* FIX: a fixed "height" clips/overflows whenever the actual content
+     (long title, multi-line language list, etc.) needs more room than
+     this guessed value - the overflow then visually collides with
+     whatever sits below (play/watched buttons, overview, track info).
+     min-height keeps the original sizing as a *floor* but lets the
+     box grow to fit its real content instead of overlapping. */
+  min-height: 60vh;
   margin-top: 0;
   position: static !important
 }
@@ -1009,6 +1015,29 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 
 #itemDetailPage .detailPageContent {
   padding-left: 0 !important
+}
+
+/* Defensive spacing layer: guarantees breathing room around the
+   play/watched/favorite/menu button row no matter how tall the
+   ribbon above ends up (long titles, long language lists, etc.) -
+   this is what was causing the watched-checkmark to visually sit on
+   top of the "Video" track-info label in the screenshots. */
+#itemDetailPage .mainDetailButtons {
+  align-items: center;
+  column-gap: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-5);
+  row-gap: var(--space-2)
+}
+
+#itemDetailPage .tagline {
+  margin-bottom: var(--space-4)
+}
+
+#itemDetailPage .detailSection {
+  margin-top: var(--space-4)
 }
 
 #itemDetailPage .mainDetailButtons .emby-button:not([data-action=resume], [data-action=play]) {
@@ -1175,7 +1204,7 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 
 #itemDetailPage .detailSection {
   display: grid;
-  gap: 2em;
+  gap: var(--space-6);
   grid-template-areas: "content selector" "detailGroup detailGroup" "recording recording";
   grid-template-columns: 1fr 40%
 }
@@ -1213,7 +1242,10 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 }
 
 #itemDetailPage:has(.parentName a[data-type=Series]):not(:has(.listItem)) .detailRibbon {
-  height: 43vh
+  /* FIX: same overflow-collision bug as the generic detailRibbon rule
+     above - this is the variant that was overlapping the playback
+     controls / track-selection row in the episode detail screenshots. */
+  min-height: 43vh
 }
 
 .layout-mobile #itemDetailPage {
@@ -1234,7 +1266,7 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 
 .layout-mobile #itemDetailPage:has(.parentName a[data-type=Series]):not(:has(.listItem)) .detailRibbon {
   --card-width: 100%;
-  height: 60vh
+  min-height: 60vh
 }
 
 .layout-mobile #itemDetailPage:has(.parentName a[data-type=Series]):not(:has(.listItem)) .detailRibbon .detailImageContainer .card {
@@ -1250,7 +1282,7 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
   align-items: flex-start;
   display: flex;
   flex-direction: column;
-  height: 90vh;
+  min-height: 90vh;
   justify-content: flex-end;
   margin-top: 0 !important
 }
