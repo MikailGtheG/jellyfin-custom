@@ -5,7 +5,39 @@
   --accent1-dark: #3f2348;
   --accent1-light-opacity1: rgba(169, 91, 194, .4);
   --accent2-light: #00a4db;
-  --accent2-dark: #003d52
+  --accent2-dark: #003d52;
+  /* ----------------------------------------------------------
+     SPACING SCALE - single 0.25rem (4px) base unit, every value
+     below is an exact integer multiple. All paddings/gaps/margins
+     that govern overall page layout are now derived from this
+     scale instead of ad-hoc em values, so spacing stays
+     proportional and consistent at any zoom level or font size.
+     ---------------------------------------------------------- */
+  --space-1: .25rem;
+  /* 4px  */
+  --space-2: .5rem;
+  /* 8px  */
+  --space-3: .75rem;
+  /* 12px */
+  --space-4: 1rem;
+  /* 16px */
+  --space-5: 1.5rem;
+  /* 24px */
+  --space-6: 2rem;
+  /* 32px */
+  --space-7: 3rem;
+  /* 48px */
+  --space-8: 4rem;
+  /* 64px */
+  --space-9: 6rem;
+  /* 96px */
+  /* Page gutter: scales with viewport but is clamped so it never
+     gets disproportionately large on ultrawide screens or
+     disproportionately small on narrow ones. */
+  --page-gutter: clamp(var(--space-4), 4vw, var(--space-8));
+  /* Upper bound on content width so rows of cards/text don't stretch
+     into uncomfortably long, hard-to-scan lines on ultrawide monitors. */
+  --content-max-width: 1800px
 }
 
 .backgroundContainer {
@@ -314,7 +346,8 @@ div[data-role=page].page#searchPage {
   background: rgba(0, 0, 0, .2);
   border-radius: 10px;
   box-shadow: 0 0 .5em rgba(0, 0, 0, .75);
-  margin: .5em 1.5em 1.5em 0 !important;
+  /* was: .5em 1.5em 1.5em 0 (asymmetric, off-scale) */
+  margin: var(--space-2) var(--space-5) var(--space-5) 0 !important;
   overflow: hidden;
   transition: background .1s
 }
@@ -791,20 +824,31 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
   padding: .5em .25em !important
 }
 
+#indexPage {
+  /* Caps line length / row width on very wide monitors so the page
+     doesn't feel like it's using space inefficiently (giant empty
+     gutters either side, or cards stretched far apart) - content
+     stays centered and comfortably scannable instead. */
+  margin-inline: auto;
+  max-width: var(--content-max-width);
+  padding-inline: var(--page-gutter)
+}
+
 #indexPage .sectionTitle {
   align-items: center;
   color: #fff;
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  font-size: 1.6em
+  font-size: 1.6em;
+  margin-bottom: var(--space-3)
 }
 
 #indexPage .sectionTitle:before {
   background: #fff;
   content: "";
   height: 2px;
-  margin-right: .5em;
+  margin-right: var(--space-2);
   width: 1.3em
 }
 
@@ -812,7 +856,7 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
   background: rgba(0, 0, 0, .2);
   border-radius: 10px;
   box-shadow: 0 0 .5em rgba(0, 0, 0, .75);
-  margin-right: 1.2em;
+  margin-right: var(--space-5);
   overflow: hidden
 }
 
@@ -833,14 +877,27 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 }
 
 #itemDetailPage {
-  --card-width: 14vw;
+  /* FIX (root cause): --card-width was defined in "vw" (viewport width),
+     but the page does NOT always span the full viewport (the side nav
+     drawer can be pinned open, eating ~250px). The grid column was
+     therefore sized against a width larger than what was actually
+     available, leaving less real room for the text column than the
+     math assumed -> short titles wrapped too early, and combined with
+     the min-width:auto grid bug, long content got pushed off-screen.
+     container-type below makes #itemDetailPage measure its OWN actual
+     rendered width, and --card-width now uses "cqw" (container query
+     width) instead of "vw", so the ratio is always correct regardless
+     of whether the drawer is open or the window is resized. */
+  container-type: inline-size;
+  container-name: detail-page;
+  --card-width: clamp(140px, 18cqw, 260px);
   align-items: flex-start;
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
   justify-content: flex-start;
   overflow-y: auto;
-  padding: 3.2em !important
+  padding: var(--page-gutter) !important
 }
 
 #itemDetailPage .mediaInfoItem.mediaInfoOfficialRating {
@@ -869,14 +926,14 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 
 #itemDetailPage .infoWrapper {
   align-items: end;
-  -moz-column-gap: 2em;
-  column-gap: 2em;
+  -moz-column-gap: var(--space-6);
+  column-gap: var(--space-6);
   display: grid;
   flex: unset !important;
   grid-template-areas: "img text" "img info" "img info";
   grid-template-columns: var(--card-width) 1fr;
   grid-template-rows: 1fr auto auto;
-  row-gap: 1em
+  row-gap: var(--space-4)
 }
 
 /* FIX: CSS grid items default to min-width:auto, which equals the
@@ -906,6 +963,9 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
   max-width: 100%;
   overflow-wrap: break-word;
   white-space: normal;
+  /* When a title genuinely needs 2 lines, balance the split instead
+     of leaving a single short orphan word on its own line. */
+  text-wrap: balance;
   /* FIX: plain white text could become unreadable against light/bright
      poster backdrops ("manche Filme"). A soft dark shadow guarantees
      contrast no matter how bright the backdrop image is. */
@@ -937,6 +997,8 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 #itemDetailPage .detailPageWrapperContainer {
   display: flex;
   flex-direction: column;
+  margin-inline: auto;
+  max-width: var(--content-max-width);
   width: 100%
 }
 
@@ -1046,7 +1108,32 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
   align-content: center;
   align-items: center;
   display: grid;
-  grid-template-columns: 25% 1fr 15%
+  column-gap: var(--space-4);
+  grid-template-columns: clamp(96px, 22cqw, 180px) 1fr auto
+}
+
+/* FIX: same root cause as the title overflow - grid items default to
+   min-width:auto (= their content's full intrinsic width). Episode
+   titles render with white-space:nowrap by Jellyfin's own core CSS,
+   so the middle "1fr" column was forced to the FULL unwrapped width
+   of the longest episode title, shoving the actual content (and the
+   3rd column with the menu button) far off to the right - exactly
+   the "extrem weit rechts versetzt" symptom. min-width:0 lets the
+   column shrink to the space actually available again. */
+#itemDetailPage .childrenItemsContainer.itemsContainer.vertical-list .listItem[data-type=Episode] .listItem-content>* {
+  min-width: 0
+}
+
+/* Truncate long episode titles/overviews to a clean single line with
+   an ellipsis instead of letting them wrap or overflow - this is the
+   conventional, tidy pattern for list rows and keeps every row the
+   same height. */
+#itemDetailPage .childrenItemsContainer.itemsContainer.vertical-list .listItem[data-type=Episode] .listItem-content .listItemBodyText,
+#itemDetailPage .childrenItemsContainer.itemsContainer.vertical-list .listItem[data-type=Episode] .listItem-content .listItemBody {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
 }
 
 #itemDetailPage .childrenItemsContainer.itemsContainer.vertical-list .listItem[data-type=Episode] .listItem-content:hover .listItemImageButton,
@@ -1116,7 +1203,9 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 }
 
 #itemDetailPage:has(.parentName a[data-type=Series]):not(:has(.listItem)) {
-  --card-width: 24vw
+  /* Same container-query fix as above, just a larger poster ratio
+     for the single-episode detail layout. */
+  --card-width: clamp(220px, 30cqw, 420px)
 }
 
 #itemDetailPage:has(.parentName a[data-type=Series]):not(:has(.listItem)) .detailPagePrimaryContainer {
@@ -1532,7 +1621,7 @@ html {
   /* 3.2em of padding eats a huge chunk of a 360-400px wide phone
      screen; cut it down so content has room to breathe. */
   #itemDetailPage {
-    padding: 1.25em !important
+    padding: var(--space-5) !important
   }
 
   /* Dialogs/action sheets had no explicit mobile sizing at all -
