@@ -1128,6 +1128,13 @@ a[is=emby-linkbutton]:not(.listItem-border, .navMenuOption):hover:after {
 }
 
 #itemDetailPage .childrenItemsContainer.itemsContainer.vertical-list .listItem[data-type=Episode] {
+  /* FIX: #itemDetailPage .listItem forces flex-flow:column !important
+     on every list item (it's only reverted for [data-mediatype=Audio]
+     further down). Episodes never got that reversion, so each episode
+     row was stacking itself vertically instead of laying out as a
+     normal row, and stretched to fill nearly the full height of the
+     episode list - the huge dark hover panel you're seeing. */
+  flex-flow: row !important;
   background: transparent !important;
   margin: 0 !important;
   padding: 0
